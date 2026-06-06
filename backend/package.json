@@ -20,7 +20,6 @@
     "axios": "^1.16.1",
     "cors": "^2.8.6",
     "date-fns": "^4.4.0",
-    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "geolib": "^3.3.14",
     "helmet": "^8.2.0",
@@ -35,11 +34,14 @@
     "node-cron": "^4.2.1",
     "nodemon": "^3.1.14",
     "pg": "^8.21.0",
-    "prisma": "^7.8.0",
     "redis": "^6.0.0",
     "seedrandom": "^3.0.5",
     "simple-statistics": "^7.8.9",
     "socket.io": "^4.8.3",
     "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2",
+    "prisma": "^7.8.0"
   }
 }

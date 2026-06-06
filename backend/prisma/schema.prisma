@@ -2,11 +2,95 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
+
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model Vessel {
+  id        String   @id @default(uuid())
+  name      String
+  imoNumber String   @unique
+  maxSpeed  Float    @default(15.0)
+  ecoSpeed  Float    @default(10.0)
+  voyages   Voyage[]
+}
+
+model Voyage {
+  id             String        @id @default(uuid())
+  vesselId       String?
+  vessel         Vessel?       @relation(fields: [vesselId], references: [id], onDelete: SetNull)
+  name           String
+  departurePort  String
+  arrivalPort    String
+  departureLat   Float
+  departureLon   Float
+  arrivalLat     Float
+  arrivalLon     Float
+  departureTime  DateTime
+  commandedSpeed Float
+  bunkerPrice    Float         @default(600.0)
+  status         String        @default("PLANNED") // PLANNED, ONGOING, COMPLETED, DELAYED
+  estimatedETA   DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  waypoints    Waypoint[]
+  laycan       Laycan?
+  alerts       Alert[]
+  computations Computation[]
+}
+
+model Waypoint {
+  id       String  @id @default(uuid())
+  voyageId String
+  voyage   Voyage  @relation(fields: [voyageId], references: [id], onDelete: Cascade)
+  sequence Int
+  lat      Float
+  lon      Float
+  name     String?
+
+  @@unique([voyageId, sequence])
+}
+
+model Laycan {
+  id          String   @id @default(uuid())
+  voyageId    String   @unique
+  voyage      Voyage   @relation(fields: [voyageId], references: [id], onDelete: Cascade)
+  windowOpen  DateTime
+  windowClose DateTime
+  port        String
+}
+
+model Alert {
+  id        String   @id @default(uuid())
+  voyageId  String
+  voyage    Voyage   @relation(fields: [voyageId], references: [id], onDelete: Cascade)
+  type      String   // LAYCAN_RISK, WEATHER_SEVERE
+  severity  String   // CRITICAL, WARNING, INFO
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Computation {
+  id              String   @id @default(uuid())
+  voyageId        String
+  voyage          Voyage   @relation(fields: [voyageId], references: [id], onDelete: Cascade)
+  scenario        String   @default("normal")
+  totalETA        DateTime
+  totalDelay      Float
+  totalFuelBurn   Float
+  totalFuelCost   Float
+  totalVoyageCost Float
+  laycanMeetable  Boolean
+  laycanRiskPct   Float
+  recommendedSpeed Float
+  weatherDataAge  Int      @default(0)
+  raw             Json     // Stores complete etaResult legs array object safely
+  computedAt      DateTime @default(now())
 }

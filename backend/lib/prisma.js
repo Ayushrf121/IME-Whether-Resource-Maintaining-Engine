@@ -2,7 +2,7 @@
 // ─── Prisma 7 singleton with Neon adapter ───
 // Import from generated/prisma (not @prisma/client directly)
 
-const { PrismaClient }     = require('../generated/prisma')
+const { PrismaClient }     = require('./generated/prisma')
 const { PrismaNeon }       = require('@prisma/adapter-neon')
 const { neonConfig, Pool } = require('@neondatabase/serverless')
 const ws                   = require('ws')
