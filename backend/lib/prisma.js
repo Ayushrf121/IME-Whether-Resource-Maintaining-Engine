@@ -1,20 +1,27 @@
-// lib/prisma.js
 // ─── Prisma 7 singleton with Neon adapter ───
-// Import from generated/prisma (not @prisma/client directly)
+const path = require('path')
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') })
 
-const { PrismaClient }     = require('./generated/prisma')
-const { PrismaNeon }       = require('@prisma/adapter-neon')
-const { neonConfig, Pool } = require('@neondatabase/serverless')
-const ws                   = require('ws')
+const { PrismaClient } = require('./generated/prisma')
+const { PrismaNeon }   = require('@prisma/adapter-neon')
+const { neonConfig }   = require('@neondatabase/serverless')
+const ws               = require('ws')
 
-// Required for Node.js environment
 neonConfig.webSocketConstructor = ws
 
 let prisma
 
 if (!global._prisma) {
-  const pool    = new Pool({ connectionString: process.env.DATABASE_URL })
-  const adapter = new PrismaNeon(pool)
+  const connectionString = process.env.DATABASE_URL
+  
+  if (!connectionString) {
+    throw new Error('❌ CRITICAL: DATABASE_URL is missing inside lib/prisma.js!')
+  }
+
+  // Prisma 7 Modern Contract: Pass the configuration object directly into PrismaNeon
+  const adapter = new PrismaNeon({ connectionString })
+  
+  // Keep the Client constructor clean without conflicting datasource parameters
   global._prisma = new PrismaClient({ adapter })
 }
 
