@@ -80,4 +80,24 @@ router.put('/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, data: voyage })
 }))
 
+// DELETE /api/voyage/:id (NEW ENDPOINT)
+router.delete('/:id', asyncHandler(async (req, res) => {
+  const { id } = req.params
+
+  // Verify the voyage exists before attempting cascading drops
+  const exists = await prisma.voyage.findUnique({ where: { id } })
+  if (!exists) {
+    return res.status(404).json({ success: false, error: 'Voyage not found' })
+  }
+
+  // Sequentially flush foreign relational tracking arrays cleanly
+  await prisma.$transaction([
+    prisma.waypoint.deleteMany({ where: { voyageId: id } }),
+    prisma.laycan.deleteMany({ where: { voyageId: id } }),
+    prisma.voyage.delete({ where: { id } })
+  ])
+
+  res.json({ success: true, message: 'Voyage tracking record and constraints deleted successfully.' })
+}))
+
 module.exports = router
